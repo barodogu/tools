@@ -414,7 +414,7 @@
       '<div class="yth-note">🔒 입력한 급여·지출·납입액은 <b>서버로 전송되지 않아요.</b> 모든 계산은 지금 보고 계신 브라우저 안에서만 이루어지고, 창을 닫으면 기록이 남지 않습니다. 결과는 ' + YEAR + '년 귀속 세법 기준 <b>모의 계산</b>이며, 최종 금액은 홈택스 연말정산 간소화 자료와 회사 정산 결과로 확인하세요.</div>' +
       '<div class="yth-foot">대략 계산이에요 · 착착도구 · 무료 생활 도구</div>' +
     '</section>' +
-    '<canvas id="yth-canvas" class="yth-hidden" width="1080" height="1350" aria-hidden="true"></canvas>';
+    '<canvas id="yth-canvas" class="yth-hidden" width="1080" height="1420" aria-hidden="true"></canvas>';
 
   /* ============================================================ 계산·렌더 */
 
@@ -510,7 +510,12 @@
       var dExtra = r.cardExtraDebit, cExtra = r.cardExtraCredit;
       var diff = dExtra - cExtra;
       if (st.sal > 0 && dExtra > 0) {
-        html += '<div class="yth-good">💳 12월에 <b>체크카드로 ' + man(st.dec) + '</b>을 더 쓰면 소득공제가 <b>+' + man(dExtra) + '</b> 늘어요. 같은 돈을 신용카드로 쓰면 +' + man(cExtra) + ' → <b>체크카드가 ' + man(diff) + ' 더 유리</b>합니다.' + (dExtra > 0 ? ' (세금 절감 약 ' + won(deductionSaving(st.sal * 10000, dExtra * 10000)) + ')' : '') + '</div>';
+        var cmp = diff > 0
+          ? ' → <b>체크카드가 ' + man(diff) + ' 더 유리</b>합니다.'
+          : (diff < 0
+            ? ' → 이 경우엔 <b>신용카드가 ' + man(-diff) + ' 더 유리</b>해요.'
+            : ' → 이 경우엔 <b>두 결제수단의 공제액이 같아요</b>(문턱을 채우는 구간이라 차이가 없어요).');
+        html += '<div class="yth-good">💳 12월에 <b>체크카드로 ' + man(st.dec) + '</b>을 더 쓰면 소득공제가 <b>+' + man(dExtra) + '</b> 늘어요. 같은 돈을 신용카드로 쓰면 +' + man(cExtra) + cmp + ' (세금 절감 약 ' + won(deductionSaving(st.sal * 10000, dExtra * 10000)) + ')</div>';
       } else {
         html += '<div class="yth-warn">12월에 ' + man(st.dec) + '을 더 써도 <b>공제 한도가 이미 차 있어</b> 소득공제는 늘지 않아요. 한도 밖 지출은 다른 절세 항목(연금·의료비·기부)으로 돌리는 편이 낫습니다.</div>';
       }
@@ -684,7 +689,7 @@
   function drawSummary(st, r) {
     var cv = $('#yth-canvas');
     if (!cv || !cv.getContext) return null;
-    var W = 1080, H = 1350;
+    var W = 1080, H = 1420;
     cv.width = W; cv.height = H;
     var ctx = cv.getContext('2d');
     var FAM = '"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
